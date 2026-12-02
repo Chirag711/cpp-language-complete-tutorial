@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads, locks, and atomics | C++ tutorial</title>
+<meta name="description" content="Learn modern C++ from the first build through containers, resource ownership, templates, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="cpp"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">C++<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First program and the build pipeline</a></li><li><a  href="lesson-02.html">Types, expressions, and checked arithmetic</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, references, and recursion</a></li><li><a  href="lesson-05.html">Arrays, vectors, and spans</a></li><li><a  href="lesson-06.html">Strings, string views, and full parsing</a></li><li><a  href="lesson-07.html">Pointers, ownership, and RAII</a></li><li><a  href="lesson-08.html">Classes, invariants, and composition</a></li><li><a  href="lesson-09.html">Collections and iterator validity</a></li><li><a  href="lesson-10.html">Algorithms, lambdas, and ordering</a></li><li><a  href="lesson-11.html">Templates, concepts, and compile-time checks</a></li><li><a  href="lesson-12.html">Move semantics and value categories</a></li><li><a  href="lesson-13.html">Errors, streams, and exception guarantees</a></li><li><a  href="lesson-14.html">Ranges, views, and composition</a></li><li><a  href="lesson-15.html">Searching, graphs, and complexity</a></li><li><a aria-current=page href="lesson-16.html">Threads, locks, and atomics</a></li><li><a  href="lesson-17.html">Testing, diagnostics, and interfaces</a></li><li><a  href="lesson-18.html">Runtime polymorphism and type-safe variants</a></li><li><a  href="lesson-19.html">Binary data, byte order, and representation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Lesson 16 of 19</p><h1>Threads, locks, and atomics</h1><p class="lead">Make thread ownership and synchronization visible in the code.</p><h2>How it works</h2><p>A data race occurs when conflicting accesses to the same memory location are unordered and at least one access is non-atomic. It is undefined behavior. Use a mutex to protect a multi-field invariant and an RAII lock guard to release the mutex when leaving scope.</p>
+<p>An atomic object allows only atomic accesses through its interface. Relaxed fetch-add is sufficient for independent increments when another synchronization operation handles lifetime and observation. <code>std::jthread</code> joins on destruction, provided shutdown expectations are part of the caller&#x27;s contract.</p><h2>Run the example</h2><pre tabindex="0"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/16.cpp -o lesson
+./lesson</code></pre><pre tabindex="0"><code>#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int main() {
+    std::atomic&lt;int&gt; count{};
+    auto work = [&amp;count] {
+        for (int i = 0; i &lt; 1000; ++i) count.fetch_add(1, std::memory_order_relaxed);
+    };
+    {
+        std::jthread first{work};
+        std::jthread second{work};
+    }
+    std::cout &lt;&lt; count.load(std::memory_order_relaxed) &lt;&lt; &#x27;\n&#x27;;
+}</code></pre><h3>Expected output</h3><pre tabindex="0"><code>2000</code></pre><h2>Trace the result</h2><p>Both workers add exactly 1,000 to one atomic counter. Leaving the inner scope joins them before the main thread reads 2,000.</p><h2>A mistake to debug</h2><p>Writing through two shared non-atomic aliases can race even when each thread only uses its own copy of the pointer. Pointer copying does not copy the pointee.</p><h2>Try it</h2><p>Change the example to use two disjoint accumulators, each written by one worker and read after its join.</p><p><a href="practice.html#p11">Open a worked problem</a> · <a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/examples/16.cpp">View source on GitHub</a></p><nav class="pager" aria-label="Adjacent lessons"><a href="lesson-15.html">Previous lesson</a><a href="lesson-17.html">Next lesson</a></nav></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays, vectors, and spans | C++ tutorial</title>
+<meta name="description" content="Learn modern C++ from the first build through containers, resource ownership, templates, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="cpp"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">C++<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First program and the build pipeline</a></li><li><a  href="lesson-02.html">Types, expressions, and checked arithmetic</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, references, and recursion</a></li><li><a aria-current=page href="lesson-05.html">Arrays, vectors, and spans</a></li><li><a  href="lesson-06.html">Strings, string views, and full parsing</a></li><li><a  href="lesson-07.html">Pointers, ownership, and RAII</a></li><li><a  href="lesson-08.html">Classes, invariants, and composition</a></li><li><a  href="lesson-09.html">Collections and iterator validity</a></li><li><a  href="lesson-10.html">Algorithms, lambdas, and ordering</a></li><li><a  href="lesson-11.html">Templates, concepts, and compile-time checks</a></li><li><a  href="lesson-12.html">Move semantics and value categories</a></li><li><a  href="lesson-13.html">Errors, streams, and exception guarantees</a></li><li><a  href="lesson-14.html">Ranges, views, and composition</a></li><li><a  href="lesson-15.html">Searching, graphs, and complexity</a></li><li><a  href="lesson-16.html">Threads, locks, and atomics</a></li><li><a  href="lesson-17.html">Testing, diagnostics, and interfaces</a></li><li><a  href="lesson-18.html">Runtime polymorphism and type-safe variants</a></li><li><a  href="lesson-19.html">Binary data, byte order, and representation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Lesson 5 of 19</p><h1>Arrays, vectors, and spans</h1><p class="lead">Distinguish owning contiguous storage from a non-owning view.</p><h2>How it works</h2><p><code>std::array&lt;T,N&gt;</code> has a size fixed at compile time. <code>std::vector&lt;T&gt;</code> grows and owns its elements. Its capacity is the reserved storage, and its size is the number of live elements. <code>reserve</code> can change capacity without changing size.</p>
+<p><code>std::span&lt;T&gt;</code> observes a contiguous range using a pointer and a count. It does not extend the lifetime of the original data. Use <code>std::span&lt;const T&gt;</code> for a read-only view. Indexes belong to <code>[0,size())</code>. <code>at</code> can check a vector index and throw for an invalid value.</p><h2>Run the example</h2><pre tabindex="0"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/05.cpp -o lesson
+./lesson</code></pre><pre tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+#include &lt;span&gt;
+#include &lt;vector&gt;
+
+int sum(std::span&lt;const int&gt; values) {
+    return std::accumulate(values.begin(), values.end(), 0);
+}
+
+int main() {
+    std::vector values{2, 4, 6};
+    values.reserve(12);
+    std::cout &lt;&lt; &quot;size=&quot; &lt;&lt; values.size() &lt;&lt; &quot; sum=&quot; &lt;&lt; sum(values) &lt;&lt; &#x27;\n&#x27;;
+}</code></pre><h3>Expected output</h3><pre tabindex="0"><code>size=3 sum=12</code></pre><h2>Trace the result</h2><p>Reserving space for twelve elements preserves the three existing values. A span then sees exactly three elements, whose sum is 12.</p><h2>A mistake to debug</h2><p>A vector reallocation invalidates all its old pointers, references, iterators, and spans. A push without reallocation still invalidates the old end iterator. Recreate the view when structural changes can affect it.</p><h2>Try it</h2><p>Write a function that rotates a mutable span left by one position and handles empty input.</p><p><a href="practice.html#p05">Open a worked problem</a> · <a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/examples/05.cpp">View source on GitHub</a></p><nav class="pager" aria-label="Adjacent lessons"><a href="lesson-04.html">Previous lesson</a><a href="lesson-06.html">Next lesson</a></nav></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

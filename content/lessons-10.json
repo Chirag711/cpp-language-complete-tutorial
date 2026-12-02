@@ -1,0 +1,114 @@
+[
+  {
+    "title": "Algorithms, lambdas, and ordering",
+    "summary": "Apply library algorithms with a clear comparator and appropriate iterator range.",
+    "explain": [
+      "Most standard algorithms work on a half-open interval `[first,last)`. A lambda can capture state by value or by reference. References captured for an immediate synchronous call are safe while their objects remain alive. A stored callback needs an explicit lifetime decision.",
+      "Sorting requires a strict weak ordering. Equivalent keys compare false in both directions. `std::stable_sort` keeps the relative order of equivalent elements. Tie-break on a second field when that second field is part of the intended ordering."
+    ],
+    "trace": "Priority 1 comes first. Both priority-2 records retain their input order, with Pear before Plum.",
+    "trap": "A predicate using `a.priority <= b.priority` says an item is less than itself. Use strict comparisons and test equal keys.",
+    "try": "Implement descending priority while preserving arrival order for equal values.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/10.cpp -o lesson\n./lesson",
+    "out": "Apple Pear Plum",
+    "practice": 8
+  },
+  {
+    "title": "Templates, concepts, and compile-time checks",
+    "summary": "Express type requirements and separate compile-time selection from runtime execution.",
+    "explain": [
+      "A function template describes a family of functions. Its parameters can be inferred from arguments. A C++20 concept constrains template use and improves diagnostics by making requirements visible. `if constexpr` discards the unused branch after template substitution.",
+      "A `constexpr` function can execute at compile time when given suitable arguments in a context that requires a constant. It can also execute at runtime. Use `static_assert` for required compile-time properties."
+    ],
+    "trace": "The custom concept accepts integral types after the expression parameter is deduced. `twice(4)` satisfies the compile-time check and returns 8.",
+    "trap": "A concept that checks the presence of `+` cannot by itself prove an addition fits in the numeric range. Keep the runtime preconditions explicit.",
+    "try": "Constrain a template to signed integral types, and test the rejection of `double` in a temporary file.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/11.cpp -o lesson\n./lesson",
+    "out": "8",
+    "practice": 12
+  },
+  {
+    "title": "Move semantics and value categories",
+    "summary": "Transfer owned resources and understand when copies still occur.",
+    "explain": [
+      "`std::move` casts an expression to an rvalue form that permits move overloads. The cast itself transfers nothing. A move constructor or assignment can steal storage, provided the type defines an appropriate move operation.",
+      "Standard library objects generally remain valid after move with unspecified value unless their contract promises more. Operations such as assignment, destruction, and `clear` work when their preconditions hold. The Rule of Zero uses resource-managing members so the compiler can generate ordinary ownership operations."
+    ],
+    "trace": "The destination receives the three original integers. The moved-from vector is cleared and reused for a new value without assuming what it initially contained.",
+    "trap": "Moving from a `const` object usually cannot bind to an ordinary `T&&` move overload, which can select a copy instead. Let by-value returns use copy elision where applicable.",
+    "try": "Compare moving a `std::unique_ptr` with moving a `std::string` and document their different postconditions.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/12.cpp -o lesson\n./lesson",
+    "out": "3 9",
+    "practice": 5
+  },
+  {
+    "title": "Errors, streams, and exception guarantees",
+    "summary": "Validate before mutation and choose a useful failure representation.",
+    "explain": [
+      "Use `std::optional<T>` when absence is an expected outcome with no further diagnostic needed. Throw an exception when a failure should unwind through several layers. Catch by const reference at a boundary that can recover or report the error.",
+      "The basic exception guarantee preserves invariants and ownership. The strong guarantee leaves observable state unchanged on failure. A common approach is to stage changes in a temporary, then commit with a non-throwing operation. File streams close through RAII, but callers should check errors when an explicit close is needed to confirm a write."
+    ],
+    "trace": "The stream gives the token `27`. A following token is only accepted if formatted numeric extraction succeeds after skipping whitespace.",
+    "trap": "`while (!stream.eof())` tests a condition left over from a previous read. Use `while (stream >> value)` and inspect the resulting state if partial input is an error.",
+    "try": "Use `std::getline` to change the grammar from whitespace-delimited values to one value per line.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/13.cpp -o lesson\n./lesson",
+    "out": "27 invalid",
+    "practice": 9
+  },
+  {
+    "title": "Ranges, views, and composition",
+    "summary": "Compose lazy transformations and understand their lifetime and iteration costs.",
+    "explain": [
+      "C++20 range adaptors express a pipeline of iteration. `views::filter` yields elements matching a predicate. `views::transform` calculates a result when an element is read. A range view can borrow from another object, so keep the underlying storage alive and avoid invalidating its iterators.",
+      "Lazy evaluation can avoid intermediate allocations. It can also rerun transformations when traversed again. Keep predicates and transforms free of surprising side effects. Materialize results when you need independent ownership or several passes over expensive work."
+    ],
+    "trace": "The filter selects 2 and 4. Each value is squared at iteration, so only 4 and 16 are printed.",
+    "trap": "Do not assume indexing is supported after filtering. Reaching the next selected element may require scanning several underlying elements.",
+    "try": "Add a transform that converts each square to text, then materialize results in a vector.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/14.cpp -o lesson\n./lesson",
+    "out": "4 16",
+    "practice": 10
+  },
+  {
+    "title": "Searching, graphs, and complexity",
+    "summary": "Use an invariant for binary search and a queue for shortest paths.",
+    "explain": [
+      "For lower bound, values below `low` are smaller than the key and values at or above `high` are at least the key. Use `low + (high-low)/2` and stop when the bounds meet. The range must already be sorted under the comparison used for searching.",
+      "In an unweighted graph, BFS processes vertices in increasing distance from the start. Mark a vertex when enqueuing it to prevent repeated work. Adjacency lists permit O(V+E) traversal; an adjacency matrix typically requires O(V²) neighbor scanning."
+    ],
+    "trace": "Vertex 0 enqueues 1 and 2 at distance one. Vertex 1 then adds 3 at distance two. Vertex 2 observes that 3 already has a distance.",
+    "trap": "Marking only when removing a vertex can enqueue the same vertex repeatedly. Check scale, disconnected graphs, cycles, and the case where source equals target.",
+    "try": "Return the actual shortest path by recording a predecessor at discovery.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/15.cpp -o lesson\n./lesson",
+    "out": "0 1 1 2",
+    "practice": 15
+  },
+  {
+    "title": "Threads, locks, and atomics",
+    "summary": "Make thread ownership and synchronization visible in the code.",
+    "explain": [
+      "A data race occurs when conflicting accesses to the same memory location are unordered and at least one access is non-atomic. It is undefined behavior. Use a mutex to protect a multi-field invariant and an RAII lock guard to release the mutex when leaving scope.",
+      "An atomic object allows only atomic accesses through its interface. Relaxed fetch-add is sufficient for independent increments when another synchronization operation handles lifetime and observation. `std::jthread` joins on destruction, provided shutdown expectations are part of the caller's contract."
+    ],
+    "trace": "Both workers add exactly 1,000 to one atomic counter. Leaving the inner scope joins them before the main thread reads 2,000.",
+    "trap": "Writing through two shared non-atomic aliases can race even when each thread only uses its own copy of the pointer. Pointer copying does not copy the pointee.",
+    "try": "Change the example to use two disjoint accumulators, each written by one worker and read after its join.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/16.cpp -o lesson\n./lesson",
+    "out": "2000",
+    "practice": 11
+  },
+  {
+    "title": "Testing, diagnostics, and interfaces",
+    "summary": "Use invariants, boundary tests, and diagnostic build modes to get reliable results.",
+    "explain": [
+      "A compiler warning can reveal suspicious conversions and lifetime errors. Add `-g` for debugger symbols. On compilers and platforms with suitable runtimes, `-fsanitize=address,undefined` checks selected problems on executed paths. ThreadSanitizer is a separate diagnostic build for data races on supported platforms.",
+      "Declare shared interfaces in headers with include guards, keep ordinary external definitions in one source, and compile each translation unit. Templates generally need their definitions available where they are instantiated. Include a header in its own implementation to check that the public declaration matches."
+    ],
+    "trace": "The assertions check both equal and different values. The static assertion additionally verifies that the operation works in a constant expression.",
+    "trap": "`assert` can be compiled out with `NDEBUG`. Use it to check program invariants, with ordinary conditionals for user input and operations with side effects.",
+    "try": "Write a failing boundary test before changing an earlier example, then run it under a debugger.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/17.cpp -o lesson\n./lesson",
+    "out": "checks passed",
+    "practice": 17
+  }
+]

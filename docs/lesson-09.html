@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collections and iterator validity | C++ tutorial</title>
+<meta name="description" content="Learn modern C++ from the first build through containers, resource ownership, templates, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="cpp"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">C++<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First program and the build pipeline</a></li><li><a  href="lesson-02.html">Types, expressions, and checked arithmetic</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, references, and recursion</a></li><li><a  href="lesson-05.html">Arrays, vectors, and spans</a></li><li><a  href="lesson-06.html">Strings, string views, and full parsing</a></li><li><a  href="lesson-07.html">Pointers, ownership, and RAII</a></li><li><a  href="lesson-08.html">Classes, invariants, and composition</a></li><li><a aria-current=page href="lesson-09.html">Collections and iterator validity</a></li><li><a  href="lesson-10.html">Algorithms, lambdas, and ordering</a></li><li><a  href="lesson-11.html">Templates, concepts, and compile-time checks</a></li><li><a  href="lesson-12.html">Move semantics and value categories</a></li><li><a  href="lesson-13.html">Errors, streams, and exception guarantees</a></li><li><a  href="lesson-14.html">Ranges, views, and composition</a></li><li><a  href="lesson-15.html">Searching, graphs, and complexity</a></li><li><a  href="lesson-16.html">Threads, locks, and atomics</a></li><li><a  href="lesson-17.html">Testing, diagnostics, and interfaces</a></li><li><a  href="lesson-18.html">Runtime polymorphism and type-safe variants</a></li><li><a  href="lesson-19.html">Binary data, byte order, and representation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Lesson 9 of 19</p><h1>Collections and iterator validity</h1><p class="lead">Choose standard containers using their guarantees and access costs.</p><h2>How it works</h2><p>A vector provides contiguous storage and constant-time random access. A deque supports insertion at either end. An ordered map maintains key order with logarithmic lookup. An unordered map uses hashing and ordinarily has constant-time lookups under a good hash and suitable distribution, with linear worst-case lookup.</p>
+<p>Map lookup with <code>operator[]</code> creates a default value when a key is missing. Use <code>find</code> or <code>contains</code> for a query without insertion. When iterating while erasing, use the iterator returned by <code>erase</code> if the container documents that operation.</p><h2>Run the example</h2><pre tabindex="0"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/09.cpp -o lesson
+./lesson</code></pre><pre tabindex="0"><code>#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::map&lt;std::string, int&gt; counts;
+    for (auto word : {&quot;pear&quot;, &quot;apple&quot;, &quot;apple&quot;}) ++counts[word];
+    for (const auto&amp; [word, count] : counts) {
+        std::cout &lt;&lt; word &lt;&lt; &#x27;:&#x27; &lt;&lt; count &lt;&lt; &#x27;\n&#x27;;
+    }
+}</code></pre><h3>Expected output</h3><pre tabindex="0"><code>apple:2
+pear:1</code></pre><h2>Trace the result</h2><p>Each token increments one bucket. Iteration over a <code>map</code> orders the fruit names lexicographically, regardless of the order in which they arrived.</p><h2>A mistake to debug</h2><p>Changing the keys used by a hash function or ordering relation while entries are in a container can invalidate the assumptions that allow the container to find them.</p><h2>Try it</h2><p>Replace the map with an unordered map, then explicitly sort its keys for a deterministic report.</p><p><a href="practice.html#p07">Open a worked problem</a> · <a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/examples/09.cpp">View source on GitHub</a></p><nav class="pager" aria-label="Adjacent lessons"><a href="lesson-08.html">Previous lesson</a><a href="lesson-10.html">Next lesson</a></nav></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

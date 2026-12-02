@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice | C++ tutorial</title>
+<meta name="description" content="Learn modern C++ from the first build through containers, resource ownership, templates, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="cpp"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">C++<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First program and the build pipeline</a></li><li><a  href="lesson-02.html">Types, expressions, and checked arithmetic</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, references, and recursion</a></li><li><a  href="lesson-05.html">Arrays, vectors, and spans</a></li><li><a  href="lesson-06.html">Strings, string views, and full parsing</a></li><li><a  href="lesson-07.html">Pointers, ownership, and RAII</a></li><li><a  href="lesson-08.html">Classes, invariants, and composition</a></li><li><a  href="lesson-09.html">Collections and iterator validity</a></li><li><a  href="lesson-10.html">Algorithms, lambdas, and ordering</a></li><li><a  href="lesson-11.html">Templates, concepts, and compile-time checks</a></li><li><a  href="lesson-12.html">Move semantics and value categories</a></li><li><a  href="lesson-13.html">Errors, streams, and exception guarantees</a></li><li><a  href="lesson-14.html">Ranges, views, and composition</a></li><li><a  href="lesson-15.html">Searching, graphs, and complexity</a></li><li><a  href="lesson-16.html">Threads, locks, and atomics</a></li><li><a  href="lesson-17.html">Testing, diagnostics, and interfaces</a></li><li><a  href="lesson-18.html">Runtime polymorphism and type-safe variants</a></li><li><a  href="lesson-19.html">Binary data, byte order, and representation</a></li></ol></details></aside><main id="content"><h1>Logic-building practice</h1><p class="lead">Write a contract, trace the examples, and test a boundary case before opening the solution.</p><article class="problem" id="p01"><h2>P01 · Rectangle area</h2><p>Return the area of a rectangle with two integer sides in [0, 1000].</p><p><strong>Test cases</strong> (7, 4) → 28, (0, 4) → 0.</p><details><summary>Show hint</summary><p>Identify the operation and its maximum result before coding.</p></details><details><summary>Show worked solution</summary><p>A rectangle has height rows of width unit squares. Multiplication counts the total directly. The domain bound makes the largest result 1,000,000.</p><p>O(1) time and space.</p><pre tabindex="0"><code>int area(int width, int height) {
+    return width * height;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L17">Open full solution file</a></p></details></article><article class="problem" id="p02"><h2>P02 · Split a duration</h2><p>Convert nonnegative seconds to hours, leftover minutes, and leftover seconds.</p><p><strong>Test cases</strong> 3661 → (1, 1, 1), 3599 → (0, 59, 59), 0 → (0, 0, 0).</p><details><summary>Show hint</summary><p>Find the quotient and remainder at each step.</p></details><details><summary>Show worked solution</summary><p>A quotient counts whole units. After dividing by 3600, only the remainder can contribute to minutes. Using modulo 60 leaves seconds in [0, 60).</p><p>O(1) time and space for fixed-width inputs.</p><pre tabindex="0"><code>std::array&lt;unsigned, 3&gt; duration(unsigned seconds) {
+    return {seconds / 3600, (seconds % 3600) / 60, seconds % 60};
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L22">Open full solution file</a></p></details></article><article class="problem" id="p03"><h2>P03 · Prime check</h2><p>Decide whether an integer is prime. Values below two are outside the prime domain.</p><p><strong>Test cases</strong> -7 and 1 are false. 2 and 29 are true. 25 is false.</p><details><summary>Show hint</summary><p>Factor pairs constrain the search boundary.</p></details><details><summary>Show worked solution</summary><p>Any composite positive number has a factor at most its square root. Trial division rejects it at the first zero remainder. Testing through the square root handles perfect squares. Use <code>d &lt;= n / d</code> to avoid multiplying the candidate divisor.</p><p>O(sqrt(n)) divisibility tests and O(1) extra storage.</p><pre tabindex="0"><code>bool prime(int number) {
+    if (number &lt; 2) return false;
+    for (int divisor = 2; divisor &lt;= number / divisor; ++divisor) {
+        if (number % divisor == 0) return false;
+    }
+    return true;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L27">Open full solution file</a></p></details></article><article class="problem" id="p04"><h2>P04 · Greatest common divisor</h2><p>Implement GCD for two nonnegative integers. Define GCD(0, 0) as zero.</p><p><strong>Test cases</strong> (48, 18) → 6, (0, 7) → 7.</p><details><summary>Show hint</summary><p>Replacing one argument with the remainder preserves common factors.</p></details><details><summary>Show worked solution</summary><p>From a = qb + r, any divisor common to a and b divides r, and any divisor common to b and r divides a. Each step shrinks the second argument until it is zero.</p><p>O(log(min(a,b))) steps when both inputs are positive, O(1) iterative storage.</p><pre tabindex="0"><code>unsigned gcd(unsigned a, unsigned b) {
+    while (b != 0) {
+        const unsigned remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L36">Open full solution file</a></p></details></article><article class="problem" id="p05"><h2>P05 · Rotate left</h2><p>Return a sequence rotated left by a nonnegative number of steps. Empty sequences are valid.</p><p><strong>Test cases</strong> [1,2,3,4,5], k=7 → [3,4,5,1,2]. Empty stays empty.</p><details><summary>Show hint</summary><p>Reduce steps modulo length after handling empty input.</p></details><details><summary>Show worked solution</summary><p>Only the remainder of k divided by the sequence length matters. Copy the suffix starting at that offset followed by the old prefix. This leaves the input untouched. This implementation applies std::rotate to a local copy.</p><p>O(n) time and O(n) output storage.</p><pre tabindex="0"><code>std::vector&lt;int&gt; rotate(std::vector&lt;int&gt; values, std::size_t steps) {
+    if (!values.empty()) {
+        const auto cut = static_cast&lt;std::vector&lt;int&gt;::difference_type&gt;(steps % values.size());
+        std::rotate(values.begin(), values.begin() + cut, values.end());
+    }
+    return values;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L46">Open full solution file</a></p></details></article><article class="problem" id="p06"><h2>P06 · ASCII palindrome</h2><p>Compare ASCII letters and digits ignoring case and skipping other characters. Assume ASCII input.</p><p><strong>Test cases</strong> &quot;A man, a plan, a canal: Panama!&quot; is true. &quot;ab&quot; is false. Empty is true.</p><details><summary>Show hint</summary><p>Use two indexes and process characters from the outside in.</p></details><details><summary>Show worked solution</summary><p>Skip ignored bytes on the appropriate side. When both characters are relevant, compare lowercase forms, then shrink the remaining interval. Any mismatch disproves the palindrome. Pass values to <code>&lt;cctype&gt;</code> functions through <code>unsigned char</code>.</p><p>O(n) time and O(1) working storage.</p><pre tabindex="0"><code>bool palindrome(std::string_view text) {
+    std::size_t left = 0;
+    std::size_t right = text.size();
+    while (left &lt; right) {
+        const auto a = static_cast&lt;unsigned char&gt;(text[left]);
+        const auto b = static_cast&lt;unsigned char&gt;(text[right - 1]);
+        if (!std::isalnum(a)) ++left;
+        else if (!std::isalnum(b)) --right;
+        else {
+            if (std::tolower(a) != std::tolower(b)) return false;
+            ++left;
+            --right;
+        }
+    }
+    return true;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L55">Open full solution file</a></p></details></article><article class="problem" id="p07"><h2>P07 · Frequency map</h2><p>Count how often each string appears in a sequence of tokens.</p><p><strong>Test cases</strong> [pear, apple, apple] gives apple=2 and pear=1. Empty gives an empty map.</p><details><summary>Show hint</summary><p>A missing key starts at zero.</p></details><details><summary>Show worked solution</summary><p>Preserve the invariant that each stored count equals the number of its appearances in the processed prefix. Increment only the bucket for the current token. Use <code>std::unordered_map</code> with a count initialized by <code>operator[]</code>.</p><p>O(n) expected time and O(u) storage with hashing for u distinct keys, excluding string hashing costs.</p><pre tabindex="0"><code>using Counts = std::unordered_map&lt;std::string, std::size_t&gt;;
+
+Counts frequencies(const std::vector&lt;std::string&gt;&amp; words) {
+    Counts counts;
+    for (const auto&amp; word : words) ++counts[word];
+    return counts;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L73">Open full solution file</a></p></details></article><article class="problem" id="p08"><h2>P08 · Stable priority order</h2><p>Order jobs by ascending priority and keep the original relative order for jobs of equal priority.</p><p><strong>Test cases</strong> [(2,Pear),(1,Apple),(2,Plum)] → Apple, Pear, Plum.</p><details><summary>Show hint</summary><p>Use a stable sort with a key or strict comparison on priority alone.</p></details><details><summary>Show worked solution</summary><p>Stable sorting preserves relative order among equivalent keys. Comparing names as a tie-break would change the contract. Copy the sequence if the caller retains ownership of its original order. Use <code>std::stable_sort</code> and a comparator containing <code>&lt;</code>.</p><p>O(n log n) comparisons for ordinary stable merge-style sorting. Output storage is O(n).</p><pre tabindex="0"><code>using Job = std::pair&lt;int, std::string&gt;;
+
+std::vector&lt;Job&gt; order_jobs(std::vector&lt;Job&gt; jobs) {
+    std::stable_sort(jobs.begin(), jobs.end(), [](const Job&amp; a, const Job&amp; b) {
+        return a.first &lt; b.first;
+    });
+    return jobs;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L82">Open full solution file</a></p></details></article><article class="problem" id="p09"><h2>P09 · Strict numeric field</h2><p>Parse one signed ASCII decimal integer in the range [-32768, 32767]. Permit a leading minus only. Reject anything else.</p><p><strong>Test cases</strong> &quot;-32768&quot; and &quot;42&quot; succeed. &quot;+1&quot;, &quot;1x&quot;, and &quot;32768&quot; fail.</p><details><summary>Show hint</summary><p>Validate the complete token and check the range before returning.</p></details><details><summary>Show worked solution</summary><p>A parser that accepts a numeric prefix alone would accept entries such as 1x. Check every relevant character or require the library parser to consume the full input, then check the application range. Use <code>std::from_chars</code>, inspect both its error and end pointer.</p><p>O(n) time. Working space depends on the parser and string representation.</p><pre tabindex="0"><code>std::optional&lt;int&gt; parse_field(std::string_view text) {
+    if (text.empty()) return std::nullopt;
+    int number{};
+    const auto end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, number);
+    if (parsed.ec != std::errc{} || parsed.ptr != end || number &lt; -32768 || number &gt; 32767) {
+        return std::nullopt;
+    }
+    return number;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L92">Open full solution file</a></p></details></article><article class="problem" id="p10"><h2>P10 · Adjacent pairs</h2><p>Return the neighboring pairs of a finite sequence in order. Do not wrap the last item to the first.</p><p><strong>Test cases</strong> [2,4,6] → [(2,4),(4,6)]. Zero or one item gives no pairs.</p><details><summary>Show hint</summary><p>Start with the first item, then pair each next item with its predecessor.</p></details><details><summary>Show worked solution</summary><p>The pair ending at position i has left element i-1 and right element i. The bounds ensure both exist. Every index other than zero yields exactly one pair.</p><p>O(n) time and O(n) output storage.</p><pre tabindex="0"><code>std::vector&lt;std::pair&lt;int, int&gt;&gt; adjacent(const std::vector&lt;int&gt;&amp; values) {
+    std::vector&lt;std::pair&lt;int, int&gt;&gt; pairs;
+    for (std::size_t i = 1; i &lt; values.size(); ++i) {
+        pairs.emplace_back(values[i - 1], values[i]);
+    }
+    return pairs;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L104">Open full solution file</a></p></details></article><article class="problem" id="p11"><h2>P11 · Bounded counter</h2><p>Implement a counter whose initial value is zero and whose increments fail when its nonnegative limit is reached.</p><p><strong>Test cases</strong> Limit 2 gives true, true, false and value 2. Limit 0 immediately rejects.</p><details><summary>Show hint</summary><p>Make the limit a construction invariant and check before updating.</p></details><details><summary>Show worked solution</summary><p>With 0 &lt;= count &lt;= limit initially and an update allowed only when count &lt; limit, every successful increment preserves the invariant. A rejection changes nothing. Use a class with private state and reject negative capacity in the constructor.</p><p>O(1) time per increment and O(1) storage.</p><pre tabindex="0"><code>class BoundedCounter {
+public:
+    explicit BoundedCounter(int limit) : limit_(limit) {
+        if (limit &lt; 0) throw std::invalid_argument(&quot;negative limit&quot;);
+    }
+
+    bool increment() {
+        if (value_ == limit_) return false;
+        ++value_;
+        return true;
+    }
+
+    int value() const { return value_; }
+
+private:
+    int limit_;
+    int value_{};
+};</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L113">Open full solution file</a></p></details></article><article class="problem" id="p12"><h2>P12 · Merge sorted runs</h2><p>Merge two sorted integer sequences, taking from the left run on equality.</p><p><strong>Test cases</strong> [1,3,8] and [2,3] → [1,2,3,3,8]. Merging with an empty run copies the other.</p><details><summary>Show hint</summary><p>The smallest remaining item is one of the current heads.</p></details><details><summary>Show worked solution</summary><p>Each step consumes exactly one item. When a run is exhausted, the other run&#x27;s remainder is already ordered. Taking from the left at ties preserves conceptual identity across equal keys.</p><p>O(n+m) time and O(n+m) output storage.</p><pre tabindex="0"><code>std::vector&lt;int&gt; merge_runs(const std::vector&lt;int&gt;&amp; left, const std::vector&lt;int&gt;&amp; right) {
+    std::vector&lt;int&gt; result;
+    auto a = left.begin();
+    auto b = right.begin();
+    while (a != left.end() &amp;&amp; b != right.end()) {
+        if (*a &lt;= *b) result.push_back(*a++);
+        else result.push_back(*b++);
+    }
+    result.insert(result.end(), a, left.end());
+    result.insert(result.end(), b, right.end());
+    return result;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L133">Open full solution file</a></p></details></article><article class="problem" id="p13"><h2>P13 · Lower bound</h2><p>Return the first index whose sorted value is at least a key, or length if all entries are smaller.</p><p><strong>Test cases</strong> [1,3,3,8], key 3 → 1. Key 9 → 4. Empty → 0.</p><details><summary>Show hint</summary><p>Keep an unknown interval bounded by known smaller and known large-enough regions.</p></details><details><summary>Show worked solution</summary><p>When the midpoint is smaller, exclude it and everything before it. Otherwise it may be the answer, so move the upper boundary to it. The final empty interval has one insertion position.</p><p>O(log n) time and O(1) space.</p><pre tabindex="0"><code>std::size_t lower_bound(const std::vector&lt;int&gt;&amp; values, int key) {
+    std::size_t low = 0;
+    std::size_t high = values.size();
+    while (low &lt; high) {
+        const auto middle = low + (high - low) / 2;
+        if (values[middle] &lt; key) low = middle + 1;
+        else high = middle;
+    }
+    return low;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L147">Open full solution file</a></p></details></article><article class="problem" id="p14"><h2>P14 · Maximum subarray</h2><p>Find the greatest sum of a nonempty contiguous span. Inputs contain at most 1000 values in [-1000,1000]. Reject empty input.</p><p><strong>Test cases</strong> [-8,-3,-5] → -3. [-2,1,-3,4,-1,2,1,-5,4] → 6.</p><details><summary>Show hint</summary><p>Track the best sum ending at the current position.</p></details><details><summary>Show worked solution</summary><p>The best span ending here either starts here or extends the best span ending at the previous element. Compare both and track the best seen. Initializing from the first element preserves all-negative answers.</p><p>O(n) time and O(1) working storage.</p><pre tabindex="0"><code>int max_subarray(const std::vector&lt;int&gt;&amp; values) {
+    if (values.empty()) throw std::invalid_argument(&quot;expected a nonempty sequence&quot;);
+    int ending = values.front();
+    int best = ending;
+    for (std::size_t i = 1; i &lt; values.size(); ++i) {
+        ending = std::max(values[i], ending + values[i]);
+        best = std::max(best, ending);
+    }
+    return best;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L159">Open full solution file</a></p></details></article><article class="problem" id="p15"><h2>P15 · Shortest unweighted path</h2><p>Find the minimum number of directed edges from a valid source vertex to a valid target. Vertices use zero-based contiguous indexes.</p><p><strong>Test cases</strong> With 0→1, 0→2, 1→3, 2→3, the distance 0→3 is 2. An unreachable target yields -1.</p><details><summary>Show hint</summary><p>Use a queue and mark when entering the frontier.</p></details><details><summary>Show worked solution</summary><p>Breadth-first search handles all vertices at depth d before any at depth d+1. The first recorded distance is therefore minimal. Marking on discovery prevents duplication even in cycles.</p><p>O(V+E) time and O(V) additional storage.</p><pre tabindex="0"><code>int shortest_hops(const std::vector&lt;std::vector&lt;std::size_t&gt;&gt;&amp; graph,
+                  std::size_t source, std::size_t target) {
+    std::queue&lt;std::size_t&gt; pending;
+    std::vector distance(graph.size(), -1);
+    distance[source] = 0;
+    pending.push(source);
+    while (!pending.empty()) {
+        const auto node = pending.front();
+        pending.pop();
+        if (node == target) return distance[node];
+        for (const auto next : graph[node]) {
+            if (distance[next] == -1) {
+                distance[next] = distance[node] + 1;
+                pending.push(next);
+            }
+        }
+    }
+    return -1;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L171">Open full solution file</a></p></details></article><article class="problem" id="p16"><h2>P16 · Balanced brackets</h2><p>Accept strings of (), [], and {} only when every bracket is correctly matched and nested. Other characters are invalid.</p><p><strong>Test cases</strong> &quot;([]{})&quot; and empty pass. &quot;([)]&quot;, &quot;]&quot;, and &quot;x&quot; fail.</p><details><summary>Show hint</summary><p>Keep unmatched openings in stack order.</p></details><details><summary>Show worked solution</summary><p>The most recent unmatched opening must match the current closer. Failure occurs on an empty stack or wrong opener. Remaining openings at the end also mean failure.</p><p>O(n) time and O(n) worst-case storage.</p><pre tabindex="0"><code>bool balanced(std::string_view text) {
+    std::vector&lt;char&gt; pending;
+    for (char character : text) {
+        if (character == &#x27;(&#x27; || character == &#x27;[&#x27; || character == &#x27;{&#x27;) {
+            pending.push_back(character);
+            continue;
+        }
+        char required;
+        switch (character) {
+            case &#x27;)&#x27;: required = &#x27;(&#x27;; break;
+            case &#x27;]&#x27;: required = &#x27;[&#x27;; break;
+            case &#x27;}&#x27;: required = &#x27;{&#x27;; break;
+            default: return false;
+        }
+        if (pending.empty() || pending.back() != required) return false;
+        pending.pop_back();
+    }
+    return pending.empty();
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L192">Open full solution file</a></p></details></article><article class="problem" id="p17"><h2>P17 · Longest unique window</h2><p>Return the length of the longest substring of distinct ASCII characters.</p><p><strong>Test cases</strong> &quot;abba&quot; → 2, &quot;abcabcbb&quot; → 3, empty → 0.</p><details><summary>Show hint</summary><p>For a repeated character, move the left boundary beyond its previous in-window position.</p></details><details><summary>Show worked solution</summary><p>Track the latest position of each character. Advance the left end only if the prior position is still within the current window. Never move the left boundary backward. A 128-entry array can remember the boundary after each latest ASCII occurrence.</p><p>O(n) time with constant alphabet storage for ASCII.</p><pre tabindex="0"><code>std::size_t longest_unique(std::string_view text) {
+    std::array&lt;std::size_t, 128&gt; after{};
+    std::size_t left = 0;
+    std::size_t best = 0;
+    for (std::size_t right = 0; right &lt; text.size(); ++right) {
+        const auto key = static_cast&lt;unsigned char&gt;(text[right]);
+        left = std::max(left, after[key]);
+        best = std::max(best, right + 1 - left);
+        after[key] = right + 1;
+    }
+    return best;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L213">Open full solution file</a></p></details></article><article class="problem" id="p18"><h2>P18 · Top frequencies</h2><p>Report up to k different strings by descending count, then ascending lexical order. k is nonnegative.</p><p><strong>Test cases</strong> [a,b,b,c,c,a,d], k=2 gives [a,b]. k=0 yields empty.</p><details><summary>Show hint</summary><p>Count first, then sort the distinct keys with a tie-break.</p></details><details><summary>Show worked solution</summary><p>Frequency descending and name ascending define a deterministic result independent of hash-table iteration order. Slicing or stopping at k leaves at most the requested number of keys.</p><p>O(n + u log u) expected time and O(u) storage for u distinct keys, excluding string comparison and hashing costs.</p><pre tabindex="0"><code>std::vector&lt;std::string&gt; top_words(const std::vector&lt;std::string&gt;&amp; words, std::size_t k) {
+    const auto counts = frequencies(words);
+    std::vector&lt;std::string&gt; keys;
+    for (const auto&amp; entry : counts) keys.push_back(entry.first);
+    std::sort(keys.begin(), keys.end(), [&amp;counts](const std::string&amp; a, const std::string&amp; b) {
+        if (counts.at(a) != counts.at(b)) return counts.at(a) &gt; counts.at(b);
+        return a &lt; b;
+    });
+    if (keys.size() &gt; k) keys.resize(k);
+    return keys;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L227">Open full solution file</a></p></details></article><article class="problem" id="p19"><h2>P19 · Merge closed intervals</h2><p>Merge overlapping closed intervals whose start is no greater than their end. A shared endpoint counts as an overlap.</p><p><strong>Test cases</strong> [(1,3),(3,5),(7,8)] → [(1,5),(7,8)]. Empty yields empty.</p><details><summary>Show hint</summary><p>Sort by start, then compare against the output&#x27;s final interval.</p></details><details><summary>Show worked solution</summary><p>After sorting, the output is a list of ordered, non-overlapping intervals. Extend its final interval for overlapping input, preserving the larger end. Otherwise append a new interval.</p><p>O(n log n) time and O(n) output storage.</p><pre tabindex="0"><code>using Interval = std::pair&lt;int, int&gt;;
+
+std::vector&lt;Interval&gt; merge_intervals(std::vector&lt;Interval&gt; intervals) {
+    std::sort(intervals.begin(), intervals.end());
+    std::vector&lt;Interval&gt; result;
+    for (const auto&amp; [first, last] : intervals) {
+        if (result.empty() || first &gt; result.back().second) result.emplace_back(first, last);
+        else result.back().second = std::max(result.back().second, last);
+    }
+    return result;
+}</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L240">Open full solution file</a></p></details></article><article class="problem" id="p20"><h2>P20 · Least recently used cache</h2><p>Build a fixed-capacity cache for integer keys and values. Reads promote entries. Writes update or promote existing keys. At capacity, evict the oldest key. A zero-capacity cache stores nothing.</p><p><strong>Test cases</strong> With capacity 2, put keys 1 and 2, read 1, put 3. Key 2 must be absent.</p><details><summary>Show hint</summary><p>Combine fast lookup with a list of recency, or a built-in ordered map supporting the same operations.</p></details><details><summary>Show worked solution</summary><p>Keep entries ordered from most recent to least recent, or the reverse if using an access-ordered map. Promotion changes recency but preserves count. Eviction ensures the visible cache holds at most its configured capacity when the operation returns. Use a <code>std::list</code> of entries and an <code>unordered_map</code> from key to list iterator. Splicing preserves the iterator.</p><p>O(1) expected time per operation using hashing and linked recency, with O(capacity) storage.</p><pre tabindex="0"><code>class Lru {
+public:
+    explicit Lru(std::size_t capacity) : capacity_(capacity) {}
+    Lru(const Lru&amp;) = delete;
+    Lru&amp; operator=(const Lru&amp;) = delete;
+
+    std::optional&lt;int&gt; get(int key) {
+        const auto position = index_.find(key);
+        if (position == index_.end()) return std::nullopt;
+        entries_.splice(entries_.begin(), entries_, position-&gt;second);
+        return position-&gt;second-&gt;second;
+    }
+
+    void put(int key, int value) {
+        if (capacity_ == 0) return;
+        const auto position = index_.find(key);
+        if (position != index_.end()) {
+            position-&gt;second-&gt;second = value;
+            entries_.splice(entries_.begin(), entries_, position-&gt;second);
+            return;
+        }
+        entries_.emplace_front(key, value);
+        try {
+            index_.emplace(key, entries_.begin());
+        } catch (...) {
+            entries_.pop_front();
+            throw;
+        }
+        if (entries_.size() &gt; capacity_) {
+            index_.erase(entries_.back().first);
+            entries_.pop_back();
+        }
+    }
+
+private:
+    using Entries = std::list&lt;std::pair&lt;int, int&gt;&gt;;
+    std::size_t capacity_;
+    Entries entries_;
+    std::unordered_map&lt;int, Entries::iterator&gt; index_;
+};</code></pre><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/blob/main/practice/solutions.cpp#L253">Open full solution file</a></p></details></article></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

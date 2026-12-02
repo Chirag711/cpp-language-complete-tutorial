@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Runtime polymorphism and type-safe variants",
+    "summary": "Choose between a virtual interface and an explicit set of alternatives.",
+    "explain": [
+      "A virtual method dispatches using the object's dynamic type when called through a base reference or pointer. A polymorphic base that supports deletion through a base pointer needs a virtual destructor. Passing a derived object by base value can slice off its derived state.",
+      "`std::variant` stores one of a compile-time list of alternatives. `std::visit` requires the visitor to handle each possible alternative. A variant works well for a closed set of values. A virtual interface is useful when callers can add implementations without editing the original alternatives."
+    ],
+    "trace": "The variant holds `Quantity{7}`, so visitation binds the overload selected for `Quantity` and prints `quantity=7`. Changing it to the label alternative selects the other branch.",
+    "trap": "An unchecked `std::get<T>` throws when the variant holds another type. Use `std::get_if`, `std::holds_alternative`, or a complete visitor when the active type varies.",
+    "try": "Add a third alternative and observe how a visitor without its handling fails to compile.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/18.cpp -o lesson\n./lesson",
+    "out": "quantity=7",
+    "practice": 19
+  },
+  {
+    "title": "Binary data, byte order, and representation",
+    "summary": "Decode portable binary values instead of depending on machine layout.",
+    "explain": [
+      "A protocol or file format specifies byte order and width independently of the machine. Work with bytes, widen them to a suitable unsigned type, and reconstruct the number using shifts or multiply-add. This makes the bounds of each access and the order of significance explicit.",
+      "Object representation may contain padding and its byte order depends on the target. Mapping an arbitrary buffer to a wider pointer can violate alignment or type-access rules. `std::memcpy` and `std::bit_cast` have appropriate representation-copying uses; explicit decoding remains clear when external bytes have a required format."
+    ],
+    "trace": "The bytes 00, 01, 02, 03 become `0x00010203`, or 66051. Each step shifts the previously accumulated value eight bits and incorporates one new octet.",
+    "trap": "Shifting an 8-bit value first relies on integer promotion and can use the wrong signed width. Widen before shifting and use an unsigned result type.",
+    "try": "Add a matching encoder and verify round trips for zero and the maximum 32-bit value.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/19.cpp -o lesson\n./lesson",
+    "out": "66051",
+    "practice": 9
+  }
+]

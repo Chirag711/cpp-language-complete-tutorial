@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory ledger | C++ tutorial</title>
+<meta name="description" content="Learn modern C++ from the first build through containers, resource ownership, templates, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="cpp"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">C++<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First program and the build pipeline</a></li><li><a  href="lesson-02.html">Types, expressions, and checked arithmetic</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, references, and recursion</a></li><li><a  href="lesson-05.html">Arrays, vectors, and spans</a></li><li><a  href="lesson-06.html">Strings, string views, and full parsing</a></li><li><a  href="lesson-07.html">Pointers, ownership, and RAII</a></li><li><a  href="lesson-08.html">Classes, invariants, and composition</a></li><li><a  href="lesson-09.html">Collections and iterator validity</a></li><li><a  href="lesson-10.html">Algorithms, lambdas, and ordering</a></li><li><a  href="lesson-11.html">Templates, concepts, and compile-time checks</a></li><li><a  href="lesson-12.html">Move semantics and value categories</a></li><li><a  href="lesson-13.html">Errors, streams, and exception guarantees</a></li><li><a  href="lesson-14.html">Ranges, views, and composition</a></li><li><a  href="lesson-15.html">Searching, graphs, and complexity</a></li><li><a  href="lesson-16.html">Threads, locks, and atomics</a></li><li><a  href="lesson-17.html">Testing, diagnostics, and interfaces</a></li><li><a  href="lesson-18.html">Runtime polymorphism and type-safe variants</a></li><li><a  href="lesson-19.html">Binary data, byte order, and representation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Capstone</p><h1>Inventory ledger</h1><p class="lead">Replay stock adjustments from a text file and produce a deterministic report while enforcing nonnegative balances.</p><h2>Build and run</h2><pre tabindex="0"><code>g++ -std=c++20 -Wall -Wextra -Wpedantic project/inventory.cpp -o inventory
+./inventory project/sample.tsv</code></pre><h2>Example result</h2><pre tabindex="0"><code>BOLT	8
+NUT	7</code></pre><h2>Input contract</h2><p>Each line has an uppercase SKU of 1–16 ASCII letters or digits, a tab, then a signed decimal adjustment in [-1000000, 1000000]. The SKU begins with a letter. Minus is allowed but plus and surrounding spaces are rejected. LF and CRLF records are supported. Empty files yield an empty report.</p><p>Repeated SKUs update the same running quantity. The quantity cannot drop below zero after any adjustment and cannot exceed the signed 64-bit maximum. A zero balance remains visible.</p><h2>Build it in stages</h2><p>Read lines with an RAII-owned stream. Split each line exactly once, validate the key, and use <code>std::from_chars</code> with an end-pointer check. Testing only successful conversion would permit a valid numeric prefix followed by invalid bytes.</p><p>Use <code>std::map</code> so an update costs O(log u) for u distinct SKUs and the printed report is sorted. Compute a candidate quantity and check it before changing the map. Keep the entire output pending until all records validate.</p><h2>Trace and test</h2><p><code>BOLT</code> receives 10 then -2, and <code>NUT</code> receives 7. The report is sorted BOLT then NUT, regardless of input order. With one negative adjustment for an unknown key, its prior value is zero and the first record fails.</p><p>For B bytes, R records, and U distinct SKUs, time is O(B + R log(U+1)) excluding any output, and storage is O(U + longest line). Try adding a lookup command or a second report ordered by quantity.</p><details><summary>Read the complete source</summary><pre tabindex="0"><code>#include &lt;charconv&gt;
+#include &lt;cstdint&gt;
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;map&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+using Quantity = std::int64_t;
+
+bool uppercase(char character) {
+    return character &gt;= &#x27;A&#x27; &amp;&amp; character &lt;= &#x27;Z&#x27;;
+}
+
+bool valid_sku(std::string_view sku) {
+    if (sku.empty() || sku.size() &gt; 16 || !uppercase(sku.front())) return false;
+    for (const char character : sku) {
+        if (!uppercase(character) &amp;&amp; (character &lt; &#x27;0&#x27; || character &gt; &#x27;9&#x27;)) return false;
+    }
+    return true;
+}
+
+Quantity parse_delta(std::string_view token) {
+    Quantity value{};
+    const auto end = token.data() + token.size();
+    const auto parsed = std::from_chars(token.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end || value &lt; -1000000 || value &gt; 1000000) {
+        throw std::runtime_error(&quot;invalid adjustment&quot;);
+    }
+    return value;
+}
+
+void apply_record(std::map&lt;std::string, Quantity&gt;&amp; stock, std::string_view record) {
+    const auto tab = record.find(&#x27;\t&#x27;);
+    if (tab == std::string_view::npos) throw std::runtime_error(&quot;expected SKU and adjustment&quot;);
+    const auto sku = record.substr(0, tab);
+    if (!valid_sku(sku)) throw std::runtime_error(&quot;invalid SKU&quot;);
+    const Quantity delta = parse_delta(record.substr(tab + 1));
+    const auto key = std::string{sku};
+    const auto position = stock.find(key);
+    const Quantity current = position == stock.end() ? 0 : position-&gt;second;
+    if (delta &lt; 0 &amp;&amp; current &lt; -delta) throw std::runtime_error(&quot;quantity would be negative&quot;);
+    if (delta &gt; 0 &amp;&amp; current &gt; std::numeric_limits&lt;Quantity&gt;::max() - delta) {
+        throw std::runtime_error(&quot;quantity overflow&quot;);
+    }
+    stock.insert_or_assign(key, current + delta);
+}
+
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        std::cerr &lt;&lt; &quot;usage: inventory PATH\n&quot;;
+        return 1;
+    }
+    std::ifstream input{argv[1], std::ios::binary};
+    if (!input) {
+        std::cerr &lt;&lt; &quot;cannot open inventory file\n&quot;;
+        return 1;
+    }
+    std::map&lt;std::string, Quantity&gt; stock;
+    std::string line;
+    std::size_t line_number = 0;
+    try {
+        while (std::getline(input, line)) {
+            ++line_number;
+            if (!line.empty() &amp;&amp; line.back() == &#x27;\r&#x27;) line.pop_back();
+            apply_record(stock, line);
+        }
+        if (input.bad() || !input.eof()) {
+            std::cerr &lt;&lt; &quot;cannot read inventory file\n&quot;;
+            return 1;
+        }
+    } catch (const std::runtime_error&amp; error) {
+        std::cerr &lt;&lt; &quot;line &quot; &lt;&lt; line_number &lt;&lt; &quot;: &quot; &lt;&lt; error.what() &lt;&lt; &#x27;\n&#x27;;
+        return 1;
+    }
+    for (const auto&amp; [sku, quantity] : stock) {
+        std::cout &lt;&lt; sku &lt;&lt; &#x27;\t&#x27; &lt;&lt; quantity &lt;&lt; &#x27;\n&#x27;;
+    }
+    std::cout.flush();
+    return std::cout ? 0 : 1;
+}</code></pre></details><p><a href="https://github.com/Chirag711/cpp-language-complete-tutorial/tree/main/project">Open the project on GitHub</a></p></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/cpp-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

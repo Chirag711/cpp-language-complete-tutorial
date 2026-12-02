@@ -1,0 +1,128 @@
+[
+  {
+    "title": "First program and the build pipeline",
+    "summary": "Compile, link, and execute a C++ program with a standard library header.",
+    "explain": [
+      "A hosted program starts in `int main()`. `#include <iostream>` supplies declarations for the stream library, and `std::cout` names an object in namespace `std`. `<<` inserts data into the stream, and a newline ends the visible line.",
+      "The compiler translates one source file and its included headers into an object file. The linker combines objects and libraries, resolves external names, and creates the executable. Try `g++ -std=c++20 -c examples/01.cpp -o hello.o` followed by `g++ hello.o -o hello` to see the two steps."
+    ],
+    "trace": "The string and newline are inserted in order. Reaching the end of main is equivalent to returning zero, a successful exit status.",
+    "trap": "A missing semicolon is a compile failure. A declared function with no linked definition may compile and fail later at link time. Read the first diagnostic and identify its stage.",
+    "try": "Print the area of a small rectangle using two variables.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/01.cpp -o lesson\n./lesson",
+    "out": "Hello, C++!",
+    "practice": 1
+  },
+  {
+    "title": "Types, expressions, and checked arithmetic",
+    "summary": "Use initialization, integer division, scoped enums, and overflow checks.",
+    "explain": [
+      "Initialize values with braces to reject many narrowing conversions. `auto` deduces a type from an initializer. `const` prevents changes through that name. `enum class` scopes enumerator names and avoids implicit integer conversion.",
+      "Integer division discards the fractional part toward zero. Evaluate `static_cast<double>(a) / b` when the intended operation is fractional. Signed overflow has undefined behavior, while unsigned arithmetic wraps modulo the size of its range. Convert consciously when using signed numbers with container sizes."
+    ],
+    "trace": "For 7 and 2, integer division produces quotient 3 and remainder 1. Converting the first operand changes the type of the operation and produces 3.5.",
+    "trap": "Computing a signed sum and then checking whether it overflowed is too late. For positive `b`, test `a <= std::numeric_limits<int>::max() - b` before adding.",
+    "try": "Add a checked subtraction with tests at both integer limits.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/02.cpp -o lesson\n./lesson",
+    "out": "3 1 3.5",
+    "practice": 2
+  },
+  {
+    "title": "Conditions, loops, and invariants",
+    "summary": "Derive control flow by tracking what is true before every iteration.",
+    "explain": [
+      "`if`, `switch`, and conditional expressions select a path. `&&` and `||` short-circuit. Have each `case` exit explicitly or document intentional fallthrough with `[[fallthrough]]`. `for` suits bounded progress, while `while` can react to state or input.",
+      "For trial division, if `n` is composite, one factor is at most its square root. Use `d <= n / d` to express this without overflowing `d * d`. At loop entry all smaller candidates have been ruled out."
+    ],
+    "trace": "For 9, 2 leaves a remainder and 3 divides it exactly. For 11, both fail and no larger candidate can be its smallest factor.",
+    "trap": "Put the bounds check before indexing. In `index < values.size() && values[index] != key`, short-circuiting protects the second operand.",
+    "try": "Trace candidate divisors for 2, 25, and 29 and explain the stopping point.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/03.cpp -o lesson\n./lesson",
+    "out": "9: composite\n11: prime",
+    "practice": 3
+  },
+  {
+    "title": "Functions, references, and recursion",
+    "summary": "Write precise contracts and choose between value, reference, and const-reference parameters.",
+    "explain": [
+      "Pass a small independent number by value. Use a reference when a function updates an existing object, and a const reference when it observes an expensive-to-copy object. Return a result by value when ownership of a new result should go to the caller.",
+      "A recursive algorithm needs a base case and a decreasing measure. Euclid's algorithm preserves the common divisors when replacing `(a,b)` with `(b,a%b)`. Each nonzero remainder is smaller than the previous second operand. Iteration avoids stacking recursive calls."
+    ],
+    "trace": "For 48 and 18, the states are `(18,12)`, `(12,6)`, and `(6,0)`. The last nonzero value is 6.",
+    "trap": "Returning a reference to a local object leaves the caller with a dangling reference. Return a value or return a reference to an object whose lifetime is guaranteed by the contract.",
+    "try": "Implement the iterative GCD, then define the intended result of `(0,0)`.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/04.cpp -o lesson\n./lesson",
+    "out": "6",
+    "practice": 4
+  },
+  {
+    "title": "Arrays, vectors, and spans",
+    "summary": "Distinguish owning contiguous storage from a non-owning view.",
+    "explain": [
+      "`std::array<T,N>` has a size fixed at compile time. `std::vector<T>` grows and owns its elements. Its capacity is the reserved storage, and its size is the number of live elements. `reserve` can change capacity without changing size.",
+      "`std::span<T>` observes a contiguous range using a pointer and a count. It does not extend the lifetime of the original data. Use `std::span<const T>` for a read-only view. Indexes belong to `[0,size())`. `at` can check a vector index and throw for an invalid value."
+    ],
+    "trace": "Reserving space for twelve elements preserves the three existing values. A span then sees exactly three elements, whose sum is 12.",
+    "trap": "A vector reallocation invalidates all its old pointers, references, iterators, and spans. A push without reallocation still invalidates the old end iterator. Recreate the view when structural changes can affect it.",
+    "try": "Write a function that rotates a mutable span left by one position and handles empty input.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/05.cpp -o lesson\n./lesson",
+    "out": "size=3 sum=12",
+    "practice": 5
+  },
+  {
+    "title": "Strings, string views, and full parsing",
+    "summary": "Parse a numeric token without copying it or silently accepting junk.",
+    "explain": [
+      "`std::string` owns characters. `std::string_view` borrows a pointer and length and can refer to part of a larger string. A view is not guaranteed to be null-terminated, so use interfaces that take lengths or iterator pairs.",
+      "`std::from_chars` parses numbers from `[first,last)` and reports an error code and an end pointer. Verify both. For signed integer parsing it accepts a minus sign, does not skip whitespace, and does not accept a leading plus. Declare your grammar before choosing a parser."
+    ],
+    "trace": "For `42`, the pointer reaches the end. For `42x`, the numeric prefix can succeed, but the pointer still points at `x`, so the wrapper rejects it.",
+    "trap": "`std::string_view view = make_string()` can leave a view into a temporary destroyed at the end of the statement. Keep an owned string wherever the characters need to outlive the expression.",
+    "try": "Add an explicit test for an empty token, a leading plus, and integer overflow.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/06.cpp -o lesson\n./lesson",
+    "out": "42\ninvalid",
+    "practice": 9
+  },
+  {
+    "title": "Pointers, ownership, and RAII",
+    "summary": "Manage ownership explicitly and let scope release resources.",
+    "explain": [
+      "A pointer can be null and can observe another object without owning it. A reference normally represents a required existing object. Use `std::unique_ptr<T>` for exclusive ownership and `std::shared_ptr<T>` only when independent owners must jointly extend a lifetime. A weak pointer observes a shared object without keeping it alive.",
+      "Resource acquisition is initialization, or RAII, ties a resource to an object's lifetime. The destructor releases the resource on a normal return and while unwinding from an exception. Standard containers, file streams, smart pointers, and lock guards implement this pattern."
+    ],
+    "trace": "The owner owns one integer. Moving it transfers ownership to `other`, and the original unique pointer becomes empty.",
+    "trap": "Two shared pointers constructed separately from the same raw owning pointer can both try to delete it. Copy the same shared pointer or create it with `make_shared`.",
+    "try": "Allocate an object that logs its destruction and test both a return and a thrown exception.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/07.cpp -o lesson\n./lesson",
+    "out": "empty 42",
+    "practice": 20
+  },
+  {
+    "title": "Classes, invariants, and composition",
+    "summary": "Use constructors and private state to preserve a rule across every operation.",
+    "explain": [
+      "A class groups data and behavior. A constructor establishes valid initial state. Keep coupled fields private so every public update can preserve the invariant. Use `const` on methods that do not modify the observable object, and `explicit` on single-argument constructors that should require an intentional conversion.",
+      "Member objects are initialized in declaration order. Prefer composition for a part-of relationship, and a virtual interface when different implementations need the same runtime contract. Default special members often work when members manage their own resources."
+    ],
+    "trace": "The counter begins at zero, increases to two, then rejects a third increment because two is its limit.",
+    "trap": "Public mutable fields let callers bypass checked updates. Validation at construction alone cannot preserve an invariant if unrestricted writes remain possible.",
+    "try": "Extend the example with `reset` and a test for a zero-capacity counter.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/08.cpp -o lesson\n./lesson",
+    "out": "1 1 0 2",
+    "practice": 11
+  },
+  {
+    "title": "Collections and iterator validity",
+    "summary": "Choose standard containers using their guarantees and access costs.",
+    "explain": [
+      "A vector provides contiguous storage and constant-time random access. A deque supports insertion at either end. An ordered map maintains key order with logarithmic lookup. An unordered map uses hashing and ordinarily has constant-time lookups under a good hash and suitable distribution, with linear worst-case lookup.",
+      "Map lookup with `operator[]` creates a default value when a key is missing. Use `find` or `contains` for a query without insertion. When iterating while erasing, use the iterator returned by `erase` if the container documents that operation."
+    ],
+    "trace": "Each token increments one bucket. Iteration over a `map` orders the fruit names lexicographically, regardless of the order in which they arrived.",
+    "trap": "Changing the keys used by a hash function or ordering relation while entries are in a container can invalidate the assumptions that allow the container to find them.",
+    "try": "Replace the map with an unordered map, then explicitly sort its keys for a deterministic report.",
+    "run": "g++ -std=c++20 -Wall -Wextra -Wpedantic -pthread examples/09.cpp -o lesson\n./lesson",
+    "out": "apple:2\npear:1",
+    "practice": 7
+  }
+]

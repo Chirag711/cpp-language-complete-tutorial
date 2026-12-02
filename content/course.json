@@ -1,0 +1,14 @@
+{
+  "name": "C++",
+  "theme": "cpp",
+  "language": "cpp",
+  "baseline": "ISO C++20",
+  "description": "Learn modern C++ from the first build through containers, resource ownership, templates, concurrency, and a tested capstone.",
+  "setup": "Install a C++20 compiler such as GCC or Clang and Python 3.11 or newer for the verification and site tools. On Windows, commands work in MSYS2 UCRT64 with GCC installed. In PowerShell, use an `.exe` output name and launch it with `./`.",
+  "start": "g++ -std=c++20 -Wall -Wextra -Wpedantic examples/01.cpp -o hello\n./hello",
+  "reference": "https://isocpp.org/get-started",
+  "solution": "practice/solutions.cpp",
+  "solution_output": "All practice checks passed",
+  "repo": "https://github.com/Chirag711/cpp-language-complete-tutorial",
+  "site": "https://chirag711.github.io/cpp-language-complete-tutorial/"
+}
